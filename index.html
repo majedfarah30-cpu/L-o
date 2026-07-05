@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار تفاعلي: أحاديث المئتان</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .quiz-container {
+            max-width: 700px;
+            background: #fff;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2980b9;
+            line-height: 1.6;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .options-list li {
+            margin-bottom: 10px;
+        }
+        .options-list label {
+            display: block;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border: 1px solid #dcdde1;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .options-list label:hover {
+            background: #e8f4fd;
+            border-color: #3498db;
+        }
+        .options-list input[type="radio"] {
+            margin-left: 10px;
+            transform: scale(1.2);
+            vertical-align: middle;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: #219653;
+        }
+        #result-section {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #e8f8f5;
+            border-radius: 5px;
+            border: 1px solid #a3e4d7;
+        }
+        #result-score {
+            font-size: 2rem;
+            color: #27ae60;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        /* أنماط المراجعة والتلوين */
+        .correct-answer {
+            background-color: #d4edda !important;
+            border-color: #c3e6cb !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+        .wrong-answer {
+            background-color: #f8d7da !important;
+            border-color: #f5c6cb !important;
+            color: #721c24 !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>اختبار تفاعلي في الأحاديث النبوية</h1>
+    <p class="subtitle">تطبيق عملي لمشروع GitHub - أسئلة من كتاب المئتان (صفحة 1 - 33)</p>
+    
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <button type="submit" class="btn" id="submit-btn">إرسال الإجابات وإنهاء الاختبار</button>
+    </form>
+
+    <div id="result-section">
+        <h2>نتيجة الاختبار</h2>
+        <div id="result-score">0 / 100</div>
+        <p id="result-text"></p>
+        <p style="font-weight: bold; color: #7f8c8d;">يمكنك الآن التمرير للأعلى لمراجعة إجاباتك (الصحيحة باللون الأخضر والخاطئة باللون الأحمر).</p>
+    </div>
+</div>
+
+<script>
+    // مصفوفة تحتوي على 25 سؤالاً من أحاديث الكتاب المحددة بدقة
+    const quizData = [
+        {
+            q: "قال النبي ﷺ: «إِنَّ كَذِبًا عليّ ليس ككذب على أحدٍ، مَن كَذَبَ عليَّ مُتعمِّدًا فَلْيَتَبَوَّأْ...» أكمل الحديث.",
+            options: ["مَقْعَدَهُ مِنَ النار", "منزله في جهنم", "مكانًا في العذاب"],
+            correct: 0
+        },
+        {
+            q: "جاء رجل سأل عن الإسلام فقال رسول الله ﷺ: «خمس صلوات في اليوم والليلة» فقال: هل عليّ غيرها؟ قال:",
+            options: ["نعم، السنن الرواتب", "لا، إِلَّا أَنْ تَطَوَّعَ", "لا، إلا الوتر"],
+            correct: 1
+        },
+        {
+            q: "قال رسول الله ﷺ لمعاذ بن جبل حين بعثه إلى اليمن: «اتَّقِ دَعْوَةَ الْمَظْلُومِ، فَإِنَّهَا...»",
+            options: ["مستجابة لا محالة", "تفتح لها أبواب السماء", "لَيْسَ بَيْنَهَا وَبَيْنَ اللَّهِ حِجَابٌ"],
+            correct: 2
+        },
+        {
+            q: "عَنِ النَّبِيِّ ﷺ قَالَ: «الإِيمَانُ بِضْعٌ وَسِتُّونَ شُعْبَةَ، وَ... شُعْبَةٌ مِنَ الإِيمَانِ»",
+            options: ["الْحَيَاءُ", "الصّدقُ", "الأمانةُ"],
+            correct: 0
+        },
+        {
+            q: "سُئل رسول الله ﷺ: أَيُّ الإِسْلامِ أَفْضَلُ؟ قَالَ:",
+            options: ["مَنْ أَطْعَمَ الطَّعَامَ", "مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ", "مَنْ جَاهَدَ فِي سَبِيلِ اللَّهِ"],
+            correct: 1
+        },
+        {
+            q: "قال النبي ﷺ: «مَن ادَّعَى إِلى غَيْرِ أَبِيهِ وَهُوَ يَعْلَمُ أَنَّهُ غَيْرُ أَبِيهِ فَالْجَنَّةُ عَلَيْهِ...»",
+            options: ["بَعِيدَةٌ", "حَرامٌ", "مُؤَجَّلَةٌ"],
+            correct: 1
+        },
+        {
+            q: "قال النبي ﷺ: «اجْتَنِبُوا السَّبْعَ الْمُوبِقاتِ»، وذكر منها الشرك والسحر وقتل النفس وأكل الربا وأكل مال اليتيم والتولي يوم الزحف و... ",
+            options: ["عقوق الوالدين", "شهادة الزور", "قَذْفُ الْمُحْصَنَاتِ الْمُؤْمِنَاتِ الْغَافِلاتِ"],
+            correct: 2
+        },
+        {
+            q: "قال النبي ﷺ: «لَيْسَ مِنَّا مَنْ ضَرَبَ الْخُدُودَ، وَشَقَّ الْجُيُوبَ، وَ...»",
+            options: ["وَدَعَا بِدَعْوى الْجَاهِلِيَّةِ", "وسخط على القدر", "وناح على الميت"],
+            correct: 0
+        },
+        {
+            q: "عندما سأل الصحابة: أينُا لا يظلم نفسه؟ قال النبي ﷺ: «لَيْسَ ذَلِكَ، إِنَّمَا هُوَ...»",
+            options: ["الذنوب الصغيرة", "الشركُ", "الكبرُ"],
+            correct: 1
+        },
+        {
+            q: "قال النبي ﷺ: «مَنْ قُتِلَ دُونَ مَالِهِ فَهُوَ...»",
+            options: ["مأجورٌ", "مغفورٌ له", "شَهِيدٌ"],
+            correct: 2
+        },
+        {
+            q: "قال النبي ﷺ: «أَخْرِجُوا مَنْ كَانَ فِي قَلْبِهِ مِثْقَالُ حَبَّةٍ مِنْ خَرْدَلٍ مِنْ إِيمَانِ، فَيُخْرَجُونَ مِنْهَا قَدِ اسْوَدُّوا، فَيُلْقُونَ فِي نَهَرِ...»",
+            options: ["الْحَيَا أَوِ الْحَيَاةِ", "الكوثر", "الجنة"],
+            correct: 0
+        },
+        {
+            q: "قال النبي ﷺ: «لِكُلِّ نَبِي دَعْوَةٌ، فَأُرِيدُ ، إِنْ شَاءَ اللَّهُ أَنْ أَخْتَبِيَ دَعْوَتِي... لأُمَّتِي يَوْمَ الْقِيَامَةِ»",
+            options: ["نصرةً", "شَفَاعَةً", "نجاةً"],
+            correct: 1
+        },
+        {
+            q: "قال النبي ﷺ في فضل الوضوء: «مَنْ تَوَضَّأَ نَحْوَ وُضُوئِي هَذَا ثُمَّ صَلَّى رَكْعَتَيْنِ لَا يُحَدِّثُ فِيهِمَا نَفْسَهُ...»",
+            options: ["تُقُبِّلَتْ صلاته", "غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", "بُني له بيت في الجنة"],
+            correct: 1
+        },
+        {
+            q: "قال النبي ﷺ: «لَوْلَا أَنْ أَشُقَّ عَلَى أُمَّتِي أَوْ عَلَى النَّاسِ - لَأَمَرْتُهُمْ بِالسِّوَاكِ مَعَ...»",
+            options: ["كُلِّ صَلَاةٍ", "كُلِّ وُضُوءٍ", "كُلِّ طَعَامٍ"],
+            correct: 0
+        },
+        {
+            q: "مر النبي ﷺ بقبرين فقال إنهما ليعذبان وما يعذبان في كبير؛ أما أحدهما فكان لا يستبرئ من البول، وأما الآخر فكان...",
+            options: ["يأكل الربا", "يكذب كذبة تبلغ الآفاق", "يمْشِي بِالنَّمِيمَةِ"],
+            correct: 2
+        },
+        {
+            q: "كان النبي ﷺ إِذَا دَخَلَ الْخَلاءَ، قَالَ: «اللهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ...»",
+            options: ["الرّجس النّجس", "الْخُبُثِ وَالْخَبَائِثِ", "الشياطين وأعمالهم"],
+            correct: 1
+        },
+        {
+            q: "في حديث المسيء صلاته، قال النبي ﷺ للرجل: «ارْجِعْ فَصَلِّ فَإِنَّكَ...»",
+            options: ["لَمْ تُصَلِّ", "أخطأتَ في الركوع", "عليك الإعادة"],
+            correct: 0
+        },
+        {
+            q: "قال النبي ﷺ في حديث التشهد: «تَحِيَّاتُ الطَّيِّبَاتُ وَالصَّلَوَاتُ لله...» فإذا قال العبد: «السلام علينا وعلى عباد الله الصالحين»، فإنها تصيب كل عبد صالح في:",
+            options: ["الأرض فقط", "السَّمَاءِ وَالأَرْضِ", "المسجد الحرام والمسجد النبوي"],
+            correct: 1
+        },
+        {
+            q: "قال النبي ﷺ: «إِذَا صَلَّى أَحَدُكُمْ لِلنَّاسِ فَلْيُخَفِّفْ؛ فَإِنَّ مِنْهُمُ...»",
+            options: ["الْضَّعِيفَ وَالسَّقِيمَ وَالْكَبِيرَ", "المشغول والمسافر", "النساء والأطفال"],
+            correct: 0
+        },
+        {
+            q: "قال النبي ﷺ: «إِنِّي لَأَدْخُلُ فِي الصَّلَاةِ وَأَنَا أُرِيدُ إِطَالَتَهَا، فَأَسْمَعُ بُكَاءَ الصَّبِيِّ، فَأَتَجَوَّزُ فِي صَلَاتِي مِمَّا أَعْلَمُ مِنْ...»",
+            options: ["مشقة أمه", "شِدَّةِ وَجْدِ أُمِّهِ مِنْ بُكَائِهِ", "جزع المصلين خلفي"],
+            correct: 1
+        },
+        {
+            q: "سأل أبو ذر النبي ﷺ: أَيُّ مَسْجِدٍ وُضِعَ فِي الْأَرْضِ أَوَّلُ؟ قَالَ: «الْمَسْجِدُ الْحَرَامُ» قال: ثم أي؟ قال:",
+            options: ["الْمَسْجِدُ الأَقْصَى", "المسجد النبوي", "مسجد قباء"],
+            correct: 0
+        },
+        {
+            q: "كم كان بين وضع المسجد الحرام والمسجد الأقصى كما جاء في الحديث؟",
+            options: ["مائة عام", "أَرْبَعُونَ سَنَةً", "ألف عام"],
+            correct: 1
+        },
+        {
+            q: "عن عمر بن الخطاب رضي الله عنه أن رسول الله ﷺ قال: «إِذَا جَاءَ أَحَدُكُمُ الْجُمُعَةَ فَلْيَغْتَسِلْ»، هذا الحديث يدل على فضل:",
+            options: ["غسل الجمعة", "التطيب للجمعة", "التبكير للصلاة"],
+            correct: 0
+        },
+        {
+            q: "قال النبي ﷺ: «الْبَيِّعَانِ بِالْخِيَارِ مَا لَمْ يَتَفَرَّقَا، فَإِنْ صَدَقَا وَبَيَّنَا بُورِكَ لَهُمَا فِي بَيْعِهِمَا، وَإِنْ... مُحِقَتْ بَرَكَةُ بَيْعِهِمَا»",
+            options: ["غَشَّا وَدَلَّسَا", "كَذَبَا وَكَتَمَا", "اختلفا وتنازعا"],
+            correct: 1
+        },
+        {
+            q: "قال النبي ﷺ: «مَنْ كَانَتْ لَهُ أَرْضٌ فَلْيَزْرَعْهَا أَوْ لِيَمْنَحْهَا أَخَاهُ، فَإِنْ أَبَى فَلْيُمْسِكْ...»",
+            options: ["أَرْضَهُ", "مالَهُ", "حقَّهُ"],
+            correct: 0
+        }
+    ];
+
+    // عرض الأسئلة ديناميكياً عند تحميل الصفحة
+    const container = document.getElementById('questions-container');
+    quizData.forEach((item, index) => {
+        const qBlock = document.createElement('div');
+        qBlock.className = 'question-block';
+        qBlock.id = `q-block-${index}`;
+        
+        const qText = document.createElement('div');
+        qText.className = 'question-text';
+        qText.innerText = `${index + 1}. ${item.q}`;
+        qBlock.appendChild(qText);
+        
+        const optionsList = document.createElement('ul');
+        optionsList.className = 'options-list';
+        
+        item.options.forEach((opt, optIndex) => {
+            const li = document.createElement('li');
+            const label = document.createElement('label');
+            label.id = `label-${index}-${optIndex}`;
+            
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = `question-${index}`;
+            radio.value = optIndex;
+            radio.required = true; // إجبار المستخدم على الإجابة قبل الإرسال
+            
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(opt));
+            li.appendChild(label);
+            optionsList.appendChild(li);
+        });
+        
+        qBlock.appendChild(optionsList);
+        container.appendChild(qBlock);
+    });
+
+    // معالجة إرسال النموذج وحساب النتيجة
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        let correctCount = 0;
+        
+        quizData.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="question-${index}"]:checked`);
+            const correctAnswerIndex = item.correct;
+            
+            // تلوين كل الخيارات لإعادتها للوضع الافتراضي أولاً قبل التقييم
+            item.options.forEach((opt, optIndex) => {
+                const targetLabel = document.getElementById(`label-${index}-${optIndex}`);
+                targetLabel.className = ''; 
+            });
+
+            if (selected) {
+                const answerIndex = parseInt(selected.value);
+                
+                // إذا كانت الإجابة صحيحة
+                if (answerIndex === correctAnswerIndex) {
+                    correctCount++;
+                    document.getElementById(`label-${index}-${answerIndex}`).className = 'correct-answer';
+                } else {
+                    // إذا كانت خاطئة: تلوين الإجابة المختارة بالأحمر، والصحيحة بالأخضر
+                    document.getElementById(`label-${index}-${answerIndex}`).className = 'wrong-answer';
+                    document.getElementById(`label-${index}-${correctAnswerIndex}`).className = 'correct-answer';
+                }
+            }
+        });
+
+        // حساب الدرجة النهائية من 100
+        const finalScore = Math.round((correctCount / quizData.length) * 100);
+        
+        // عرض قسم النتيجة
+        const resultSection = document.getElementById('result-section');
+        const resultScore = document.getElementById('result-score');
+        const resultText = document.getElementById('result-text');
+        
+        resultScore.innerText = `${finalScore} / 100`;
+        resultText.innerText = `لقد أجبت بشكل صحيح على ${correctCount} سؤالاً من أصل ${quizData.length}.`;
+        
+        resultSection.style.display = 'block';
+        
+        // تعطيل زر الإرسال بعد إنهاء الاختبار لحماية النتيجة
+        document.getElementById('submit-btn').disabled = true;
+        document.getElementById('submit-btn').style.background = '#7f8c8d';
+        document.getElementById('submit-btn').innerText = 'تم إنهاء الاختبار ومراجعة الإجابات';
+        
+        // التمرير التلقائي لأسفل لرؤية النتيجة أولاً
+        resultSection.scrollIntoView({ behavior: 'smooth' });
+    });
+</script>
+
+</body>
+</html>
